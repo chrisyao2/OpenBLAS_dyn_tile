@@ -243,6 +243,29 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
     n_to   = *(((BLASLONG *)range_n) + 1);
   }
 
+  const char* TILE_M_FLAG = "OB_TILE_M";
+  const char* TILE_N_FLAG = "OB_TILE_N";
+  const char* TILE_K_FLAG = "OB_TILE_K";
+  char* flag;
+
+  int TILE_M = GEMM_P;
+  int TILE_N = GEMM_R;
+  int TILE_K = GEMM_Q;
+
+
+  flag = getenv(TILE_M_FLAG);
+  if (flag != NULL) TILE_M = atoi(flag);
+
+  flag = getenv(TILE_N_FLAG);
+  if (flag != NULL) TILE_N = atoi(flag);
+
+  flag = getenv(TILE_K_FLAG);
+  if (flag != NULL) TILE_K = atoi(flag);
+
+
+  printf("TILE_M: %d. TILE_K: %d. TILE_N: %d\n", TILE_M,TILE_K,TILE_N);
+  
+
   if (beta) {
 #if !defined(XDOUBLE) || !defined(QUAD_PRECISION)
 #ifndef COMPLEX
@@ -302,19 +325,19 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
   kernelcost = 0;
 #endif
 
-  for(js = n_from; js < n_to; js += GEMM_R){
+  for(js = n_from; js < n_to; js += TILE_N){
     min_j = n_to - js;
-    if (min_j > GEMM_R) min_j = GEMM_R;
+    if (min_j > TILE_N) min_j = TILE_N;
 
     for(ls = 0; ls < k; ls += min_l){
 
       min_l = k - ls;
 
-      if (min_l >= GEMM_Q * 2) {
+      if (min_l >= TILE_K * 2) {
 	// gemm_p = GEMM_P;
-	min_l  = GEMM_Q;
+	min_l  = TILE_K;
       } else {
-	if (min_l > GEMM_Q) {
+	if (min_l > TILE_K) {
 	  min_l = ((min_l / 2 + GEMM_UNROLL_M - 1)/GEMM_UNROLL_M) * GEMM_UNROLL_M;
 	}
 	gemm_p = ((l2size / min_l + GEMM_UNROLL_M - 1)/GEMM_UNROLL_M) * GEMM_UNROLL_M;
@@ -330,10 +353,10 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
       min_i = m_to - m_from;
       l1stride = 1;
 
-      if (min_i >= GEMM_P * 2) {
-	min_i = GEMM_P;
+      if (min_i >= TILE_M * 2) {
+	min_i = TILE_M;
       } else {
-	if (min_i > GEMM_P) {
+	if (min_i > TILE_M) {
 	  min_i = ((min_i / 2 + GEMM_UNROLL_M - 1)/GEMM_UNROLL_M) * GEMM_UNROLL_M;
 	} else {
 	  l1stride = 0;
@@ -393,10 +416,10 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
       for(is = m_from + min_i; is < m_to; is += min_i){
 	min_i = m_to - is;
 
-	if (min_i >= GEMM_P * 2) {
-	  min_i = GEMM_P;
+	if (min_i >= TILE_M * 2) {
+	  min_i = TILE_M;
 	} else
-	  if (min_i > GEMM_P) {
+	  if (min_i > TILE_M) {
 	    min_i = ((min_i / 2 + GEMM_UNROLL_M - 1)/GEMM_UNROLL_M) * GEMM_UNROLL_M;
 	  }
 

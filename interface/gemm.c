@@ -698,6 +698,20 @@ else
 
   buffer = (XFLOAT *)blas_memory_alloc(0);
 
+  const char* TILE_M_FLAG = "OB_TILE_M";
+  const char* TILE_K_FLAG = "OB_TILE_K";
+  char* flag;
+
+  int TILE_M = GEMM_P;
+  int TILE_K = GEMM_Q;
+
+
+  flag = getenv(TILE_M_FLAG);
+  if (flag != NULL) TILE_M = atoi(flag);
+
+  flag = getenv(TILE_K_FLAG);
+  if (flag != NULL) TILE_K = atoi(flag);
+
 //For LOONGARCH64, applying an offset to the buffer is essential
 //for minimizing cache conflicts and optimizing performance.
 #if defined(ARCH_LOONGARCH64) && !defined(NO_AFFINITY)
@@ -705,7 +719,8 @@ else
 #else
   sa = (XFLOAT *)((BLASLONG)buffer +GEMM_OFFSET_A);
 #endif
-  sb = (XFLOAT *)(((BLASLONG)sa + ((GEMM_P * GEMM_Q * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+  //sb = (XFLOAT *)(((BLASLONG)sa + ((GEMM_P * GEMM_Q * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+  sb = (XFLOAT *)(((BLASLONG)sa + ((TILE_M * TILE_K * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
 
 #ifdef SMP
 #if defined(USE_SIMPLE_THREADED_LEVEL3) || !defined(NO_AFFINITY)
