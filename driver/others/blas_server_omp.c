@@ -317,6 +317,8 @@ static void exec_threads(int thread_num, blas_queue_t *queue, int buf_index){
 #endif
 #endif
 
+  
+
   if ((sa == NULL) && (sb == NULL) && ((queue -> mode & BLAS_PTHREAD) == 0)) {
 
     pos= thread_num;
@@ -350,6 +352,14 @@ static void exec_threads(int thread_num, blas_queue_t *queue, int buf_index){
 #if defined (BUILD_SINGLE) || defined (BUILD_COMPLEX)
 	    sb = (void *)(((BLASLONG)sa + ((SGEMM_P * SGEMM_Q * sizeof(float)
 					    + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+#endif
+#ifdef PARAMTEST
+       BLASLONG TILE_M = queue->args->gemm_p;
+       BLASLONG TILE_K =  queue->args->gemm_q;
+       sb = (void *)(((BLASLONG)sa + ((TILE_M * TILE_K * sizeof(float)
+					    + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+       //printf("[%s:%d] TILE_M: %ld TILE_K: %ld SGEMM_P: %d SGEMM_Q: %d\n",
+       //        __FILE__, __LINE__,TILE_M,TILE_K, SGEMM_P, SGEMM_Q);
 #endif
 	  } else {
           /* Other types in future */

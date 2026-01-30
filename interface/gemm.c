@@ -712,6 +712,8 @@ else
   flag = getenv(TILE_K_FLAG);
   if (flag != NULL) TILE_K = atoi(flag);
 
+ 
+
 //For LOONGARCH64, applying an offset to the buffer is essential
 //for minimizing cache conflicts and optimizing performance.
 #if defined(ARCH_LOONGARCH64) && !defined(NO_AFFINITY)
@@ -719,8 +721,16 @@ else
 #else
   sa = (XFLOAT *)((BLASLONG)buffer +GEMM_OFFSET_A);
 #endif
-  //sb = (XFLOAT *)(((BLASLONG)sa + ((GEMM_P * GEMM_Q * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+  sb = (XFLOAT *)(((BLASLONG)sa + ((GEMM_P * GEMM_Q * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+  
+#ifdef PARAMTEST
+  args.gemm_p = TILE_M;
+  args.gemm_q = TILE_K;
+  args.gemm_r = 104192;
+  //printf("[%s:%d] TILE_M: %ld TILE_K: %ld \n",
+  //             __FILE__, __LINE__,TILE_M,TILE_K);
   sb = (XFLOAT *)(((BLASLONG)sa + ((TILE_M * TILE_K * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
+#endif
 
 #ifdef SMP
 #if defined(USE_SIMPLE_THREADED_LEVEL3) || !defined(NO_AFFINITY)

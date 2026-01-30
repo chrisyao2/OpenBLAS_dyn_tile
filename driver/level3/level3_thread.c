@@ -254,6 +254,8 @@ static int inner_thread(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n, 
   BLASLONG i, current;
   BLASLONG l1stride;
 
+  //printf("Thread [%2ld]  GEMM_Q: [%2ld], GEMM_P: [%2ld], GEMM_R: [%2ld] \n", mypos, GEMM_P,GEMM_Q, GEMM_R);
+
 #ifdef TIMING
   BLASULONG rpcc_counter;
   BLASULONG copy_A = 0;
