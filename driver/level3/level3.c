@@ -214,6 +214,10 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
   double total;
 #endif
 
+  printf("TILE_M: %ld", GEMM_P);
+  printf("TILE_K: %ld", GEMM_Q);
+  printf("TILE_N: %ld", GEMM_R);
+
   k = K;
 
   a = (IFLOAT *)A;
