@@ -710,8 +710,7 @@ static int gemm_driver(blas_arg_t *args, BLASLONG *range_m, BLASLONG
     width = blas_quickdivide(m + nthreads_m - num_parts - 1, nthreads_m - num_parts);
 
     width = round_up(m, width, GEMM_PREFERED_SIZE);
-    // printf("GEMM PREFERED_SIZE: %ld", GEMM_PREFERED_SIZE);
-    // printf("width: %ld", width);
+
     m -= width;
 
     if (m < 0) width = width + m;
