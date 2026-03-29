@@ -214,9 +214,9 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
   double total;
 #endif
 
-  printf("TILE_M: %ld", GEMM_P);
-  printf("TILE_K: %ld", GEMM_Q);
-  printf("TILE_N: %ld", GEMM_R);
+  //printf("TILE_M: %ld", GEMM_P);
+  //printf("TILE_K: %ld", GEMM_Q);
+  //printf("TILE_N: %ld", GEMM_R);
 
   k = K;
 
@@ -267,7 +267,7 @@ int CNAME(blas_arg_t *args, BLASLONG *range_m, BLASLONG *range_n,
   if (flag != NULL) TILE_K = atoi(flag);
 
 
-  printf("TILE_M: %d. TILE_K: %d. TILE_N: %d\n", TILE_M,TILE_K,TILE_N);
+  //printf("TILE_M: %d. TILE_K: %d. TILE_N: %d\n", TILE_M,TILE_K,TILE_N);
   
 
   if (beta) {
