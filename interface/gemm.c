@@ -726,7 +726,7 @@ else
 #ifdef PARAMTEST
   args.gemm_p = TILE_M;
   args.gemm_q = TILE_K;
-  args.gemm_r = 104192;
+  args.gemm_r = GEMM_R;
   //printf("[%s:%d] TILE_M: %ld TILE_K: %ld \n",
   //             __FILE__, __LINE__,TILE_M,TILE_K);
   sb = (XFLOAT *)(((BLASLONG)sa + ((TILE_M * TILE_K * COMPSIZE * SIZE + GEMM_ALIGN) & ~GEMM_ALIGN)) + GEMM_OFFSET_B);
